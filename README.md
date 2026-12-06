@@ -75,11 +75,18 @@ git clone https://github.com/Kadirduyan/3DEstetik.git
 cd 3DEstetik
 
 # 1) FLAME dosyalarını ./assets/flame/ altına koyun (bkz. 2.4) — lisansı gereği imaja konmaz
-# 2) Derle ve başlat
+# 2a) Hazır imajı Docker Hub'dan indirip başlat (derleme gerekmez)
+docker compose pull
+docker compose up
+
+# 2b) ...ya da imajı kendiniz derleyin
 docker compose up --build
 ```
 
 Tarayıcıda **http://127.0.0.1:8000** adresini açın.
+
+Hazır imaj: [`kadirdyn/estetik3d`](https://hub.docker.com/r/kadirdyn/estetik3d) (~14 GB, PyTorch + CUDA 12.8 dahil;
+FLAME, VGGT ağırlıkları ve kişisel veri içermez).
 
 İlk açılışta konteyner ([docker/entrypoint.sh](docker/entrypoint.sh)):
 1. **LaMa** ve isteğe bağlı **VGGT-1B** (~5 GB) ağırlıklarını indirir; adlandırılmış volume'larda kalır,
