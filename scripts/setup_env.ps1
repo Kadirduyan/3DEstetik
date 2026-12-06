@@ -1,10 +1,11 @@
 # Estetik3D - Windows / PowerShell kurulum betigi
-# Kullanim (proje klasorunde):
+# Kullanim (proje kokunden):
 #   Set-ExecutionPolicy -Scope Process Bypass
-#   .\setup_env.ps1
+#   .\scripts\setup_env.ps1
 # Onkosul: Python 3.11 (py -3.11 ya da uv), Git, NVIDIA surucu >= 570 (RTX 50 serisi icin)
 
 $ErrorActionPreference = "Stop"
+Set-Location (Split-Path -Parent $PSScriptRoot)   # proje koku
 
 # PowerShell 5.1'de native komut hatasi betigi durdurmaz -> her adimdan sonra kontrol
 function Assert-Ok($what) { if ($LASTEXITCODE -ne 0) { throw "$what basarisiz (cikis kodu $LASTEXITCODE)" } }

@@ -1,0 +1,28 @@
+# Estetik3D — tek komutla: docker compose up --build   ->   http://127.0.0.1:8000
+services:
+  estetik3d:
+    build: .
+    image: estetik3d:latest
+    container_name: estetik3d
+    ports:
+      # KVKK: yalnız bu bilgisayardan erişilir (ağdaki başka cihazlar bağlanamaz)
+      - "127.0.0.1:8000:8000"
+    environment:
+      DOWNLOAD_VGGT: "1"        # 0 yaparsanız VGGT-1B (~5 GB, ticari olmayan) indirilmez; akış onsuz çalışır
+    volumes:
+      - ./assets/flame:/app/assets/flame   # FLAME dosyalarını buraya koyun (UV açılımı da buraya yazılır)
+      - ./sessions:/app/sessions           # üretilen modeller ana makinede kalır
+      - vggt:/app/assets/vggt              # indirilen ağırlıklar: yalnız ilk açılışta iner
+      - lama:/app/assets/lama
+    deploy:
+      resources:
+        reservations:
+          devices:                         # NVIDIA GPU (NVIDIA Container Toolkit / Docker Desktop + WSL2)
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  vggt:
+  lama:

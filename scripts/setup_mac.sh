@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# macOS (Apple Silicon) gelistirme ortami. Windows icin: setup_env.ps1
-# Kullanim: bash setup_mac.sh  ->  sonra: bash run.sh
+# macOS (Apple Silicon) gelistirme ortami. Windows icin: scriptssetup_env.ps1
+# Kullanim: bash scripts/setup_mac.sh  ->  sonra: bash scripts/run.sh
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 command -v uv >/dev/null || { echo "uv gerekli: brew install uv"; exit 1; }
 [ -d .venv ] || uv venv -p 3.12 .venv
 uv pip install -p .venv torch torchvision -r requirements.txt

@@ -1,0 +1,27 @@
+.git
+.gitignore
+.venv
+.python
+**/__pycache__
+**/*.pyc
+.claude
+.DS_Store
+
+# KVKK: kişisel veriler imaja girmez
+sessions
+data
+logs
+checkpoints
+**/validation
+**/*.glb
+**/*.mp4
+
+# ağırlıklar volume'dan gelir (FLAME lisansı imaja konmasına izin vermez)
+assets/flame
+assets/vggt
+assets/lama
+third_party/vggt
+
+# imajda gerekmeyenler
+docs/sunum
+docs/*.pdf
