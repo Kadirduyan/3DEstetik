@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estetik3D — Fotoğraftan 3D Burun Simülasyonu</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+    } }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Estetik<b>3D</b></div>
+    <nav id="personTabs" class="tabs" aria-label="Kişiler"></nav>
+    <div class="top-actions">
+      <div class="menu-wrap" id="exportWrap" hidden>
+        <button id="btnExport" class="top-btn primary" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          İndir
+          <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="menu" id="exportMenu" role="menu" hidden>
+          <button id="btnBundle" class="menu-main" role="menuitem">Teslim paketi <span>ZIP</span></button>
+          <div class="menu-note">Modeller + değişiklikler + pafta, tek dosya</div>
+          <div class="menu-label">3D model</div>
+          <button id="btnGlbOrig" role="menuitem">Düzenlenmemiş model <span>GLB</span></button>
+          <button id="btnGlbEdit" role="menuitem">Düzenlenmiş model <span>GLB</span></button>
+          <div class="menu-label">Rapor</div>
+          <button id="btnPaftaPng" role="menuitem">Klinik pafta <span>PNG</span></button>
+          <button id="btnPaftaPdf" role="menuitem">Klinik pafta <span>PDF</span></button>
+          <button id="btnChanges" role="menuitem">Değişiklikler <span>JSON</span></button>
+        </div>
+      </div>
+      <div class="timer" id="timer" title="Yüklemeden düzenlenebilir modele geçen süre">
+        <span class="timer-label">Süre</span> <span id="timerValue">—</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ======================= YUKLEME ======================= -->
+    <section id="uploadScreen" class="screen">
+      <div class="upload-card">
+        <div class="upload-head">
+          <h1 id="uploadTitle">Kişi 1 — Fotoğrafları yükleyin</h1>
+          <p class="muted">Fotoğrafları ve varsa bir videoyu yükleyin; açılar otomatik seçilir.</p>
+        </div>
+
+        <label class="dropall" id="dropAll">
+          <input type="file" id="fileAll" accept="image/*,video/*" multiple hidden>
+          <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Dosyaları sürükleyin veya seçmek için tıklayın</strong>
+          <span class="muted small">Ön ve iki çapraz açı önerilir · profil ve 5–10 sn video isteğe bağlı</span>
+        </label>
+
+        <p class="shoot-tip">İpucu: gözlüksüz, alın açık, nötr ifadeyle ve önden eşit ışıkta çekin.</p>
+
+        <div id="batchPhotos" class="thumbs"></div>
+
+        <div class="upload-actions">
+          <div id="checkSummary" class="check-summary muted" aria-live="polite"></div>
+          <div class="btn-row">
+            <button id="btnGenerateAll" class="btn" hidden title="Fotoğrafları hazır olan tüm kişiler sırayla (Kişi 1 → 2 → 3) GPU kuyruğuna alınır">Tüm kişileri sırayla oluştur</button>
+            <button id="btnGenerate" class="btn primary big" disabled>3D modeli oluştur</button>
+          </div>
+        </div>
+
+        <details class="manual">
+          <summary>Fotoğrafları açılara elle yerleştir</summary>
+          <div class="zones" id="zones"></div>
+        </details>
+      </div>
+
+      <div id="progressBox" class="progress-box" hidden>
+        <div class="progress-row">
+          <span id="progressStage">Sırada bekliyor…</span>
+          <span id="progressTime" class="mono">0,0 sn</span>
+        </div>
+        <div class="bar"><div id="progressBar"></div></div>
+        <p id="progressNote" class="muted small"></p>
+      </div>
+
+      <details class="saved" id="savedBox">
+        <summary>Kayıtlı modeller</summary>
+        <ul id="savedList"></ul>
+      </details>
+    </section>
+
+    <!-- ======================= MODEL / DUZENLEME ======================= -->
+    <section id="viewerScreen" class="screen" hidden>
+      <div class="viewer-layout">
+        <div class="stage-col">
+          <div class="toolbar">
+            <div class="tgroup">
+              <span class="tlabel">Görüntü</span>
+              <div class="seg" id="renderButtons" role="group" aria-label="Görüntü">
+                <button data-r="3d" class="on">3D model</button>
+                <button data-r="photo" title="Düzenleme kişinin kendi fotoğrafı üzerinde, aynı kameradan">Fotoğraf üzerinde</button>
+              </div>
+            </div>
+            <div class="tgroup" id="viewGroup">
+              <span class="tlabel">Açı</span>
+              <div class="seg" id="viewButtons" role="group" aria-label="Standart görünümler"></div>
+            </div>
+            <div class="tgroup">
+              <span class="tlabel">Karşılaştırma</span>
+              <div class="seg" id="modeButtons" role="group" aria-label="Karşılaştırma">
+                <button data-mode="single" class="on">Tek</button>
+                <button data-mode="side">Yan yana</button>
+                <button data-mode="curtain">Perde</button>
+              </div>
+            </div>
+            <div class="tgroup">
+              <span class="tlabel">Katmanlar</span>
+              <div class="seg chips" role="group" aria-label="Katmanlar">
+                <button id="btnMeasure" aria-pressed="false">Ölçümler</button>
+                <button id="btnHeat" aria-pressed="false">Fark haritası</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage" id="stage">
+            <canvas id="glCanvas"></canvas>
+            <canvas id="overlay"></canvas>
+            <canvas id="photoCanvas" hidden></canvas>
+            <div class="photo-tabs" id="photoTabs" hidden></div>
+            <div class="photo-badge" id="photoBadge" hidden>⚠ Bu açı tam oturmuyor</div>
+            <div class="photo-warn" id="photoWarn" hidden role="alertdialog" aria-label="Açı uyarısı">
+              <p class="pw-text"></p>
+              <div class="pw-actions"><button type="button" class="btn pw-cancel">Vazgeç</button>
+                <button type="button" class="btn primary pw-go">Yine de göster</button></div>
+            </div>
+            <div class="stage-label left" id="labelLeft">Öncesi</div>
+            <div class="stage-label right" id="labelRight">Sonrası</div>
+            <div class="curtain-handle" id="curtainHandle" hidden><span>⟷</span></div>
+            <div class="heat-legend" id="heatLegend" hidden>
+              <div class="heat-grad"></div>
+              <div class="heat-ticks"><span>0</span><span id="heatMax">4 mm</span></div>
+            </div>
+            <div class="stage-info" id="stageInfo"></div>
+          </div>
+        </div>
+
+        <aside class="side-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Burun araçları</h2>
+              <div class="btn-row">
+                <button id="btnUndo" class="btn" title="Geri al (Ctrl+Z)">Geri al</button>
+                <button id="btnReset" class="btn">Sıfırla</button>
+              </div>
+            </div>
+            <h3 class="sub">Temel araçlar</h3>
+            <div id="toolsBasic" class="tool-grid"></div>
+            <h3 class="sub">Ek araçlar</h3>
+            <div id="toolsExtra" class="tool-grid"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card">
+      <h2 id="modalTitle">Fotoğraf kontrolü</h2>
+      <ul id="modalList"></ul>
+      <div class="btn-row end">
+        <button id="modalCancel" class="btn">Fotoğrafları değiştir</button>
+        <button id="modalForce" class="btn primary">Yine de devam et</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
