@@ -2,7 +2,7 @@
 services:
   estetik3d:
     build: .
-    image: estetik3d:latest
+    image: kadirdyn/estetik3d:latest   # hazır imaj: docker compose pull
     container_name: estetik3d
     ports:
       # KVKK: yalnız bu bilgisayardan erişilir (ağdaki başka cihazlar bağlanamaz)
@@ -14,6 +14,7 @@ services:
       - ./sessions:/app/sessions           # üretilen modeller ana makinede kalır
       - vggt:/app/assets/vggt              # indirilen ağırlıklar: yalnız ilk açılışta iner
       - lama:/app/assets/lama
+      - ./docker/certs:/certs:ro           # isteğe bağlı ek kök sertifikalar (docker/certs/README.md)
     deploy:
       resources:
         reservations:

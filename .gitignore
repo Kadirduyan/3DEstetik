@@ -38,3 +38,6 @@ frontend/dist/
 
 # yarışma belgesi (düzenleyiciye ait)
 docs/Hackathon_3D_Burun_Yarisma_Raporu.pdf
+
+# Yerel ağın kök sertifikaları (docker/certs/README.md)
+docker/certs/*.crt

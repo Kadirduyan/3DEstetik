@@ -60,15 +60,32 @@ def _measures(V: np.ndarray, mv: dict) -> list[tuple[str, str]]:
     return rows
 
 
+# Türkçe karakter (ğ, ş, ı, İ, ö, ü, ç) içeren yazı tipleri: Windows, Linux / Docker (fonts-dejavu-core), macOS
+_FONTS = {
+    False: ["arial.ttf", "DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf"],
+    True: ["arialbd.ttf", "DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+           "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf"],
+}
+
+
+def _font(size, bold):
+    from PIL import ImageFont
+
+    for name in _FONTS[bool(bold)]:
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
+
+
 def _text(img, lines, x, y, size=22, color=(20, 40, 60), bold=False):
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     pil = Image.fromarray(img[..., ::-1])
     dr = ImageDraw.Draw(pil)
-    try:
-        font = ImageFont.truetype("arialbd.ttf" if bold else "arial.ttf", size)
-    except OSError:
-        font = ImageFont.load_default()
+    font = _font(size, bold)
     for i, s in enumerate(lines):
         dr.text((x, y + i * int(size * 1.45)), s, fill=color[::-1], font=font)
     img[:] = np.asarray(pil)[..., ::-1]

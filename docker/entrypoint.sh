@@ -3,6 +3,12 @@
 set -euo pipefail
 cd /app
 
+# Kurumsal proxy / antivirüs HTTPS taraması: ./docker/certs/*.crt /certs'e bağlanır, model indirmeleri onunla yapılır
+if [ -z "${_CA_DONE:-}" ] && ls /certs/*.crt >/dev/null 2>&1; then
+  export _CA_DONE=1 EXTRA_CA_DIR=/certs
+  exec sh docker/ca-run.sh "$0" "$@"
+fi
+
 echo "== Estetik3D =="
 
 # 1) MediaPipe / BiSeNet (repoda var), LaMa ve isteğe bağlı VGGT-1B (~5 GB, ticari olmayan lisans).

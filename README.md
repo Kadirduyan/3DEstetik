@@ -102,6 +102,12 @@ docker compose exec estetik3d python -c "import torch; print(torch.cuda.is_avail
 
 > GPU yoksa `docker-compose.yml` içindeki `deploy:` bloğunu silin; akış CPU'da çalışır (çok daha yavaş).
 
+> **`CERTIFICATE_VERIFY_FAILED` hatası mı?** Kurumsal proxy veya antivirüs HTTPS taraması (Avast, Kaspersky,
+> Zscaler…) olan ağlarda, o ağın kök sertifikasını `docker/certs/*.crt` olarak koyun
+> ([docker/certs/README.md](docker/certs/README.md)). Sertifika yalnız derlemede bağlanır, **imaja yazılmaz**.
+
+Docker ile test edildi (RTX 5070 Laptop, VGGT'siz): 5 fotoğraftan dokulu model ~57 sn.
+
 ### 2.2 Windows (PowerShell)
 
 Önkoşul: Python 3.11 veya [uv](https://github.com/astral-sh/uv), Git, NVIDIA sürücüsü.
