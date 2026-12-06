@@ -37,10 +37,14 @@ VIEW_LABEL_TR = {
     "left45": "Sol çapraz (−45°)",
     "right90": "Sağ profil (+90°)",
     "left90": "Sol profil (−90°)",
+    "bottom": "Alt (çene altı)",
 }
 REQUIRED_VIEWS = ("front", "right45", "left45")
 OPTIONAL_VIEWS = ("right90", "left90")
 ALL_VIEWS = REQUIRED_VIEWS + OPTIONAL_VIEWS
+# yalniz dokuda kullanilan ek gorunumler (sekil oturtma / kalite kontrol disi): bkz. pipeline/bottom_cam.py
+EXTRA_VIEWS = ("bottom",)
+VIEW_YAW["bottom"] = 0.0
 
 # ---------------------------------------------------------------- esikler
 # (gelistirme setiyle ayarlanacak; degisiklikleri docs/notlar.md'ye yaz)
@@ -468,12 +472,44 @@ def profile_side_from_seg(cat: np.ndarray) -> Optional[float]:
     return 1.0 if xs_f.mean() > xs_h.mean() else -1.0
 
 
-def classify_view(c: PhotoCheck, side: Optional[float] = None) -> Optional[str]:
-    """Olculen yaw'dan gorunum adi. Yuz yoksa ve side verildiyse profil kabul edilir."""
+def seg_view_features(cat: np.ndarray) -> Optional[dict]:
+    """Yuz noktasi bulunamayan fotograflar icin segmentasyon olculeri (bas genisligine gore).
+
+    dx: yuz teni merkezinin saca gore yatay kaymasi (profilde |dx| >= ~0.19, alttan cekimde ~0),
+    face_hair: yuz teni / sac alani (alttan cekimde sac az gorunur: ~5.8; diger acilarda <= ~4),
+    body_face: govde teni (boyun) / yuz teni (alttan cekimde boyun buyuk: ~1.6; digerlerinde <= ~0.8)."""
+    from .seg import BODY_SKIN, FACE_SKIN, HAIR
+
+    F, Hh = cat == FACE_SKIN, cat == HAIR
+    P = np.isin(cat, [HAIR, FACE_SKIN, BODY_SKIN])
+    if F.sum() < 500 or Hh.sum() < 500 or not P.any():
+        return None
+    w = float(np.ptp(np.nonzero(P)[1])) or 1.0
+    return {"dx": float((np.nonzero(F)[1].mean() - np.nonzero(Hh)[1].mean()) / w),
+            "face_hair": float(F.sum() / Hh.sum()), "body_face": float((cat == BODY_SKIN).sum() / F.sum())}
+
+
+def is_bottom_view(feat: Optional[dict]) -> bool:
+    """Alttan (cene alti) cekim: yuz teni sacin tam altinda, sac az, boyun buyuk."""
+    return feat is not None and abs(feat["dx"]) < 0.10 and feat["face_hair"] > 4.5 and feat["body_face"] > 1.0
+
+
+BOTTOM_PITCH = 30.0    # yuz bulunursa: burun bu kadar yukari -> alttan cekim
+TOP_PITCH = -25.0      # burun bu kadar asagi -> ustten cekim (kullanilmaz)
+
+
+def classify_view(c: PhotoCheck, side: Optional[float] = None, feat: Optional[dict] = None) -> Optional[str]:
+    """Olculen yaw'dan gorunum adi. Yuz yoksa: alttan cekim ya da (side verildiyse) profil."""
     if c.yaw is None:
-        if side is None:
+        if is_bottom_view(feat):
+            return "bottom"
+        if side is None or (feat is not None and abs(feat["dx"]) < 0.10):
             return None
         return "right90" if side > 0 else "left90"
+    if c.pitch is not None and c.pitch >= BOTTOM_PITCH and abs(c.yaw) < FRONT_MAX:
+        return "bottom"
+    if c.pitch is not None and c.pitch <= TOP_PITCH:
+        return None
     a = abs(c.yaw)
     if a < FRONT_MAX:
         return "front"
@@ -490,16 +526,27 @@ def auto_assign(images: list[tuple[str, np.ndarray]], analyzer: FaceAnalyzer, se
     cands, report = {}, []
     for name, img in images:
         c = check_photo(img, "front", analyzer)
-        side = None
+        side, feat = None, None
         if c.yaw is None and segmenter is not None:
-            side = profile_side_from_seg(segmenter.categories(img))
-        v = classify_view(c, side)
+            cat = segmenter.categories(img)
+            side, feat = profile_side_from_seg(cat), seg_view_features(cat)
+        v = classify_view(c, side, feat)
         angle_error = 999.0 if v is None else abs((c.yaw if c.yaw is not None else VIEW_YAW[v]) - VIEW_YAW[v])
-        error_count = sum(w["level"] == "error" for w in c.warnings)
+        if v == "bottom":
+            angle_error = 0.0
+        # yuz uyarilari (bulanik/karanlik disinda) alt cekimde anlamsiz: yalniz on foto varsayimiyla uretildiler
+        error_count = 0 if v == "bottom" else sum(w["level"] == "error" for w in c.warnings)
         # Prefer usable candidates, then best angle, then sharper image.
         score = (error_count, angle_error, -c.sharpness)
-        report.append({"name": name, "yaw": None if c.yaw is None else round(c.yaw, 1), "view": v,
-                       "note": "yüz noktası yok, siluetten profil" if (c.yaw is None and v) else ""})
+        if v == "bottom":
+            note = "alttan çekim: yalnız çene altı ve boyun dokusunda kullanılır"
+        elif v is None and c.pitch is not None and c.pitch <= TOP_PITCH:
+            note = "üstten çekim: kullanılmaz"
+        elif c.yaw is None and v:
+            note = "yüz noktası yok, siluetten profil"
+        else:
+            note = ""
+        report.append({"name": name, "yaw": None if c.yaw is None else round(c.yaw, 1), "view": v, "note": note})
         if v is not None and (v not in cands or score < cands[v][0]):
             cands[v] = (score, name, img)
     return {"views": {v: (n, im) for v, (_, n, im) in cands.items()}, "report": report}

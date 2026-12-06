@@ -207,11 +207,11 @@ def health():
 async def check_photos(
     front: Optional[UploadFile] = File(None), right45: Optional[UploadFile] = File(None),
     left45: Optional[UploadFile] = File(None), right90: Optional[UploadFile] = File(None),
-    left90: Optional[UploadFile] = File(None),
+    left90: Optional[UploadFile] = File(None), bottom: Optional[UploadFile] = File(None),
 ):
     """Yalniz kontrol: yukleme alanina foto birakilinca aninda uyari gostermek icin."""
     _, images = await _read_photos(dict(front=front, right45=right45, left45=left45,
-                                        right90=right90, left90=left90))
+                                        right90=right90, left90=left90, bottom=bottom))
     res = quality.check_set(images, _analyzer())
     return quality.check_set_to_json(res)
 
@@ -221,12 +221,13 @@ async def create_job(
     person: str = Form("kisi1"), force: bool = Form(False),
     front: Optional[UploadFile] = File(None), right45: Optional[UploadFile] = File(None),
     left45: Optional[UploadFile] = File(None), right90: Optional[UploadFile] = File(None),
-    left90: Optional[UploadFile] = File(None), video_file: Optional[UploadFile] = File(None, alias="video"),
+    left90: Optional[UploadFile] = File(None), bottom: Optional[UploadFile] = File(None),
+    video_file: Optional[UploadFile] = File(None, alias="video"),
     files: list[UploadFile] = File(default=[]),
 ):
     t0 = time.perf_counter()
     raw, named_images = await _read_photos(dict(front=front, right45=right45, left45=left45,
-                                                right90=right90, left90=left90))
+                                                right90=right90, left90=left90, bottom=bottom))
     vid = await _read_upload(video_file, VID_EXT, MAX_VIDEO_MB, "Video")
     candidates = []
     for i, upload in enumerate(files):

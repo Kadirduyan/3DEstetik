@@ -139,6 +139,9 @@ def run_head(p: HeadPipeline, out_dir: Path, photos: dict, checks: dict, video_f
     """photos: gorunum -> BGR; checks: gorunum -> PhotoCheck; video_frames: video.Candidate listesi."""
     torch = p.torch
     info: dict = {"stages": {}}
+    # ek gorunumler (alt / cene alti): sekil oturtmaya, VGGT'ye, burna katilmaz; yalniz dokuda kullanilir
+    extra = {k: photos[k] for k in quality.EXTRA_VIEWS if k in photos}
+    photos = {k: v for k, v in photos.items() if k not in extra}
 
     vram: dict = {}
     info["vram_peak_gb"] = vram
@@ -343,6 +346,23 @@ def run_head(p: HeadPipeline, out_dir: Path, photos: dict, checks: dict, video_f
     else:
         ear_back = None
     hair_prior = texture.hair_prior(verts, p.masks)
+    if "bottom" in extra:
+        # alttan cekilen fotograf: kamera siluetten; yalniz cene alti + boyun dokusu (yuz/burun/dudak/kulak haric)
+        try:
+            from .bottom_cam import find_bottom_camera, texture_region
+
+            bimg = extra["bottom"]
+            bcat = p.segmenter.categories(bimg)
+            bcam, info["bottom_view"] = find_bottom_camera(verts, p.flame.faces, p.masks, bimg, bcat,
+                                                           cams.get("front") or next(iter(cams.values())),
+                                                           p.face_parser)
+            if bcam is not None:
+                cams["bottom"] = bcam
+                tv.append(texture.TexView("bottom", bimg, bcam, seg.skin_hair_mask(bcat), 1.2, None,
+                                          region=texture_region(verts, p.flame.faces, p.masks)))
+        except Exception as e:  # noqa: BLE001  (ek gorunum: hata akisi durdurmaz)
+            info["bottom_view"] = {"used": False, "reason": f"{type(e).__name__}: {e}"}
+            log.exception("alt fotograf kullanilamadi")
     info["ear_texture_completion"] = {
         "registration_radius_mm": 35,
         "hidden_surface_fill": "LaMa" if p.inpainter is not None else "UV extrapolation",

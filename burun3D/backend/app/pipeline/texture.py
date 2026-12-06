@@ -245,6 +245,7 @@ class TexView:
     valid_mask: Optional[np.ndarray] = None   # (H,W) uint8: renk alinabilir pikseller (segmentasyon)
     bias: float = 1.0            # on goruntu biraz tercih edilir
     hair_mask: Optional[np.ndarray] = None    # (H,W) uint8: segmentasyon sac sinifi (sac rengi/deseni olcumu)
+    region: Optional[np.ndarray] = None       # (V,) bool: bu goruntu YALNIZ bu koselere renk verir (alt foto)
 
 
 @dataclass
@@ -434,6 +435,8 @@ def bake_texture(verts: np.ndarray, faces: np.ndarray, uv: UVCache, views: list[
             # derisine dusup pembe leke birakiyordu (Kisi 3 sag, 54 derecelik foto)
             w = torch.where(eb_tex & (cos < COS_MIN_EAR_BACK), torch.zeros_like(w), w)
         w = w * visible * (edge_dt[yi, xi] / (EDGE_FEATHER_PX * ZBUF_SIDE / 1024)).clamp(0, 1) * v.bias
+        if v.region is not None:
+            w = w * (torch.tensor(np.asarray(v.region, np.float32), device=dev)[tri] * b).sum(1)
         # An observed ear must project only onto ear mesh, not a second copy
         # on cheek/scalp when template ear position differs from the photo.
         sampling_uv = uvp.clone()

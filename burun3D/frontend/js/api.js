@@ -1,6 +1,6 @@
 // Sunucu ile konusma. Sunucu yalniz 127.0.0.1'de calisir; fotograflar bu makineden cikmaz (KVKK).
 
-export const VIEWS = ["front", "right45", "left45", "right90", "left90"];
+export const VIEWS = ["front", "right45", "left45", "right90", "left90", "bottom"];
 export const REQUIRED = ["front", "right45", "left45"];
 
 async function asJson(res) {

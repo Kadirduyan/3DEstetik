@@ -5,6 +5,7 @@ export const ZONES = [
   { id: "left45", title: "Sol çapraz (−45°)", req: false, yaw: -45, hint: "Başınızı çevirin; burun fotoğrafın soluna baksın." },
   { id: "right90", title: "Sağ profil (+90°)", req: false, yaw: 90, hint: "İsteğe bağlı. Tam yandan; burun sağa." },
   { id: "left90", title: "Sol profil (−90°)", req: false, yaw: -90, hint: "İsteğe bağlı. Tam yandan; burun sola." },
+  { id: "bottom", title: "Alt (çene altı)", req: false, yaw: 0, hint: "İsteğe bağlı. Telefonu çenenin altına tutun, başınızı hafifçe kaldırın." },
   { id: "video", title: "Video (5–10 sn)", req: false, yaw: null, hint: "İsteğe bağlı. Başınızı yavaşça sağdan sola çevirin." },
 ];
 
