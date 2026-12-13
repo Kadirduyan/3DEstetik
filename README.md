@@ -22,6 +22,16 @@ Marmara Bölgesi Yapay Zekâ Hackathonu (5–6 Aralık 2026, Pro Sicht iş birli
 > **Gizlilik ilk sırada.** Tüm modeller bu bilgisayarda çalışır, sunucu yalnız `127.0.0.1`'e bağlanır.
 > Fotoğraflar, videolar ve üretilen modeller hiçbir dış sunucuya gönderilmez, repoya ya da Docker imajına girmez.
 
+![Öncesi ve sonrası, sağ profil](docs/gorseller/oncesi_sonrasi.png)
+
+| Profil ölçümleri (mm / derece) | Değişen bölgenin haritası |
+|---|---|
+| ![Ölçümler](docs/gorseller/olcumler.png) | ![Fark haritası](docs/gorseller/fark_haritasi.png) |
+
+<sub>Görüntüler uygulamanın kendi ekranıdır. Yüz gerçek bir kişiye ait değildir: FLAME 2023 Open şekil uzayından
+rastgele üretilip kodla renklendirildi, sonra uygulamaya fotoğraf olarak yüklendi.
+Yüz modeli: [FLAME 2023 Open](https://flame.is.tue.mpg.de), CC BY 4.0.</sub>
+
 ---
 
 ## İçindekiler
@@ -319,6 +329,7 @@ yırtılma / katlanma testlerinden geçer.
 ├── docker-compose.yml
 ├── docs/
 │   ├── ARCHITECTURE.md        teknik mimari
+│   ├── gorseller/             README ekran görüntüleri (yapay yüz)
 │   ├── notlar.md              denenen yollar, ölçümler, jüri notları
 │   └── sunum/                 sunum ve konuşmacı notları
 ├── sessions/                  ⛔ repoda yok: üretilen modeller (KVKK)
