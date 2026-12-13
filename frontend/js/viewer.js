@@ -236,10 +236,10 @@ export class Viewer {
       this._draw(this.A, this.camera, 0, 0, hw, H);
       this._draw(this.B, this.camera, hw, 0, W - hw, H);
       if (this.showMeasure) {
-        this.drawMeasures(ctx, this.def.base, 0, hw, H, "#0d4a5e");
-        this.drawMeasures(ctx, this.P, hw, W - hw, H, "#0e8a6d");
+        this.drawMeasures(ctx, this.def.base, 0, hw, H, "#9fd8ea");
+        this.drawMeasures(ctx, this.P, hw, W - hw, H, "#6fe3c4");
       }
-      ctx.fillStyle = "rgba(13,74,94,.35)";
+      ctx.fillStyle = "rgba(255,255,255,.35)";
       ctx.fillRect(hw - 0.5, 0, 1, H);
     } else {
       this.camera.aspect = W / H;
@@ -250,10 +250,10 @@ export class Viewer {
         this._draw(this.A, this.camera, 0, 0, W, H, [0, 0, cx, H]);        // sol: oncesi
         this._draw(this.B, this.camera, 0, 0, W, H, [cx, 0, W - cx, H]);   // sag: sonrasi
         // ayni projeksiyon: olcumler sonrasi icin
-        if (this.showMeasure) this.drawMeasures(ctx, this.P, 0, W, H, "#0e8a6d");
+        if (this.showMeasure) this.drawMeasures(ctx, this.P, 0, W, H, "#6fe3c4");
       } else {
         this._draw(this.B, this.camera, 0, 0, W, H);
-        if (this.showMeasure) this.drawMeasures(ctx, this.P, 0, W, H, "#0e8a6d");
+        if (this.showMeasure) this.drawMeasures(ctx, this.P, 0, W, H, "#6fe3c4");
       }
     }
     r.setScissorTest(false);
@@ -301,7 +301,7 @@ export class Viewer {
       let ly = lp[1] - 8;
       for (let k = 0; k < 12 && placed.some((b) => lx < b[0] + b[2] && lx + tw > b[0] && Math.abs(ly - b[1]) < 19); k++) ly += 19;
       placed.push([lx - 4, ly, tw + 8]);
-      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.fillStyle = "rgba(13,20,24,.85)";
       ctx.fillRect(lx - 4, ly - 13, tw + 8, 18);
       ctx.fillStyle = color;
       ctx.fillText(txt, lx, ly);

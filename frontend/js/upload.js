@@ -12,8 +12,8 @@ export const ZONES = [
 /** Ornek poz cizimi: +yaw = burun cizimin sagina bakar */
 export function poseSvg(yaw) {
   if (yaw === null) {
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="30" width="54" height="40" rx="8" fill="none" stroke="#0d4a5e" stroke-width="4"/>
-      <path d="M68 44 L86 34 V66 L68 56 Z" fill="none" stroke="#0d4a5e" stroke-width="4" stroke-linejoin="round"/>
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="30" width="54" height="40" rx="8" fill="none" stroke="#9cc9d8" stroke-width="4"/>
+      <path d="M68 44 L86 34 V66 L68 56 Z" fill="none" stroke="#9cc9d8" stroke-width="4" stroke-linejoin="round"/>
       <path d="M30 80 q20 10 40 0" stroke="#0e8a6d" stroke-width="3" fill="none" marker-end="url(#a)"/>
       <defs><marker id="a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#0e8a6d"/></marker></defs></svg>`;
   }

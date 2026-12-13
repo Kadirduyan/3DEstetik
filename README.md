@@ -22,15 +22,16 @@ Marmara Bölgesi Yapay Zekâ Hackathonu (5–6 Aralık 2026, Pro Sicht iş birli
 > **Gizlilik ilk sırada.** Tüm modeller bu bilgisayarda çalışır, sunucu yalnız `127.0.0.1`'e bağlanır.
 > Fotoğraflar, videolar ve üretilen modeller hiçbir dış sunucuya gönderilmez, repoya ya da Docker imajına girmez.
 
-![Öncesi ve sonrası, sağ profil](docs/gorseller/oncesi_sonrasi.png)
+![Arayüz, ön görünüm](docs/gorseller/arayuz_on.jpg)
 
-| Profil ölçümleri (mm / derece) | Değişen bölgenin haritası |
+| Sağ profil | Öncesi / sonrası |
 |---|---|
-| ![Ölçümler](docs/gorseller/olcumler.png) | ![Fark haritası](docs/gorseller/fark_haritasi.png) |
+| ![Sağ profil](docs/gorseller/arayuz_profil.jpg) | ![Öncesi ve sonrası](docs/gorseller/oncesi_sonrasi.jpg) |
+| **Ölçümler (mm / derece)** | **Değişen bölgenin haritası** |
+| ![Ölçümler](docs/gorseller/olcumler.jpg) | ![Fark haritası](docs/gorseller/fark_haritasi.jpg) |
 
-<sub>Görüntüler uygulamanın kendi ekranıdır. Yüz gerçek bir kişiye ait değildir: FLAME 2023 Open şekil uzayından
-rastgele üretilip kodla renklendirildi, sonra uygulamaya fotoğraf olarak yüklendi.
-Yüz modeli: [FLAME 2023 Open](https://flame.is.tue.mpg.de), CC BY 4.0.</sub>
+<sub>Görüntüler uygulamanın kendi ekranıdır: 6 telefon fotoğrafı ve kısa bir videodan üretilen gerçek bir model.
+Yüz, sahibinin izniyle paylaşılmıştır; kaynak fotoğraflar ve model dosyası depoda yoktur.</sub>
 
 ---
 
@@ -185,6 +186,8 @@ FLAME lisansı dosyaların yeniden dağıtılmasına izin vermez; bu yüzden rep
 
 Arayüzsüz üretim: `python tools/run_folder.py <fotoğraf_klasörü> --person kisi1`
 
+![Fotoğraf yükleme ekranı](docs/gorseller/yukleme.jpg)
+
 ---
 
 ## 4. Mimari
@@ -329,7 +332,7 @@ yırtılma / katlanma testlerinden geçer.
 ├── docker-compose.yml
 ├── docs/
 │   ├── ARCHITECTURE.md        teknik mimari
-│   ├── gorseller/             README ekran görüntüleri (yapay yüz)
+│   ├── gorseller/             README ekran görüntüleri
 │   ├── notlar.md              denenen yollar, ölçümler, jüri notları
 │   └── sunum/                 sunum ve konuşmacı notları
 ├── sessions/                  ⛔ repoda yok: üretilen modeller (KVKK)
